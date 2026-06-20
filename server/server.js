@@ -14,17 +14,19 @@ const io = new Server(server, {
 io.on("connection", (socket) => {
   console.log("User Connected:", socket.id);
 
-  socket.on("join_room", (room) => {
-    socket.join(room);
+socket.on("join_room", (room) => {
+  socket.join(room);
 
-    const clients = Array.from(
-      io.sockets.adapter.rooms.get(room) || []
-    );
+  console.log(`User joined room: ${room}`);
 
-    socket.emit("all_users", clients.filter(id => id !== socket.id));
+  const clients = Array.from(
+    io.sockets.adapter.rooms.get(room) || []
+  );
 
-    socket.to(room).emit("user_joined", socket.id);
-  });
+  socket.emit("all_users", clients.filter(id => id !== socket.id));
+
+  socket.to(room).emit("user_joined", socket.id);
+});
 
   socket.on("sending_signal", (payload) => {
     io.to(payload.userToSignal).emit("user_signal", {
